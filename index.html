@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Simulador Irlanda vs Australia</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+body {
+  font-family: 'Segoe UI';
+  background: #0f172a;
+  color: white;
+  text-align: center;
+}
+.container {
+  display: flex;
+  justify-content: center;
+  gap: 30px;
+  margin-top: 20px;
+}
+.card {
+  background: #1e293b;
+  padding: 20px;
+  border-radius: 12px;
+  width: 260px;
+}
+input {
+  width: 80%;
+  padding: 8px;
+  margin: 10px;
+}
+.progress {
+  height: 15px;
+  background: #334155;
+  border-radius: 10px;
+}
+.bar {
+  height: 100%;
+  width: 0%;
+  border-radius: 10px;
+}
+.green {background:#22c55e;}
+.yellow {background:#eab308;}
+.red {background:#ef4444;}
+canvas {
+  margin-top:30px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Simulador Irlanda vs Australia 🚀</h1>
+<p>Meta: €30,000</p>
+
+<div class="container">
+<div class="card">
+<h3>Irlanda 🇮🇪</h3>
+<input type="number" id="weeksI" placeholder="Semanas">
+<p>Total: €<span id="totalI">0</span></p>
+<div class="progress"><div id="barI" class="bar"></div></div>
+</div>
+
+<div class="card">
+<h3>Australia 🇦🇺</h3>
+<input type="number" id="weeksA" placeholder="Semanas">
+<p>Total: €<span id="totalA">0</span></p>
+<div class="progress"><div id="barA" class="bar"></div></div>
+</div>
+</div>
+
+<h2 id="result"></h2>
+
+<canvas id="chart" width="400" height="200"></canvas>
+
+<script>
+let chart;
+
+function colorBar(p){
+  if(p<50) return "red";
+  if(p<90) return "yellow";
+  return "green";
+}
+
+function calcular(){
+  let wI = document.getElementById("weeksI").value||0;
+  let wA = document.getElementById("weeksA").value||0;
+
+  let totalI = wI*600;
+  let totalA = wA*660;
+
+  document.getElementById("totalI").innerText=totalI;
+  document.getElementById("totalA").innerText=totalA;
+
+  let pI=(totalI/30000)*100;
+  let pA=(totalA/30000)*100;
+
+  let barI=document.getElementById("barI");
+  let barA=document.getElementById("barA");
+
+  barI.style.width=pI+"%";
+  barA.style.width=pA+"%";
+
+  barI.className="bar "+colorBar(pI);
+  barA.className="bar "+colorBar(pA);
+
+  if(totalI>=30000 && totalA>=30000){
+    document.getElementById("result").innerText="Ambos alcanzan la meta";
+  } else if(totalI>=30000){
+    document.getElementById("result").innerText="Irlanda alcanza la meta primero";
+  } else if(totalA>=30000){
+    document.getElementById("result").innerText="Australia alcanza la meta primero";
+  } else {
+    document.getElementById("result").innerText="Sigue probando...";
+  }
+
+  updateChart();
+}
+
+function updateChart(){
+  let weeks=[...Array(52).keys()].map(x=>x+1);
+  let dataI=weeks.map(w=>w*600);
+  let dataA=weeks.map(w=>w*660);
+
+  if(chart) chart.destroy();
+
+  chart=new Chart(document.getElementById("chart"),{
+    type:"line",
+    data:{
+      labels:weeks,
+      datasets:[
+        {label:"Irlanda",data:dataI},
+        {label:"Australia",data:dataA},
+        {label:"Meta",data:weeks.map(()=>30000)}
+      ]
+    }
+  });
+}
+
+document.querySelectorAll("input").forEach(i=>i.addEventListener("input",calcular));
+</script>
+
+</body>
+</html>
